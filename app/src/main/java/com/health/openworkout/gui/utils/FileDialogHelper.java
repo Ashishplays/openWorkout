@@ -117,12 +117,10 @@ public class FileDialogHelper {
         }
     }
 
+    // openWorkout+: the system file picker needs no storage permission. Asking for one is
+    // refused without a dialog on newer Android, which kept the pickers from ever opening.
     private boolean checkPermissionForReadExternalStorage() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            int result = fragment.getContext().checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE);
-            return result == PackageManager.PERMISSION_GRANTED;
-        }
-        return false;
+        return true;
     }
 
 
@@ -137,11 +135,7 @@ public class FileDialogHelper {
 
 
     private boolean checkPermissionForWriteExternalStorage() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            int result = fragment.getContext().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE);
-            return result == PackageManager.PERMISSION_GRANTED;
-        }
-        return false;
+        return true;
     }
 
     private void requestPermissionForWriteExternalStorage(int requestCode) {

@@ -268,4 +268,5 @@
         <item quantity="one">%d exercise</item>
         <item quantity="other">%d exercises</item>
     </plurals>
+    <string name="error_media_copy">Could not add that file: %1$s</string>
 </resources>

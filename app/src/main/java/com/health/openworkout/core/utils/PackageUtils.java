@@ -260,6 +260,11 @@ public class PackageUtils {
             }
         }
 
+        // file:// uris (media copied into app storage) have no content provider to ask
+        if (displayName.isEmpty() && uri.getLastPathSegment() != null) {
+            displayName = uri.getLastPathSegment();
+        }
+
         if (displayName.endsWith(".zip")) {
             displayName = displayName.substring(0, displayName.length() - 4);
         }

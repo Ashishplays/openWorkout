@@ -245,4 +245,39 @@ public class PlusFeaturesTest {
         for (WorkoutLog l : ow.getWorkoutLogs()) if (sessionName.equals(l.getSessionName())) n++;
         return n;
     }
+
+    @Test
+    public void pickedPhotoIsCopiedInAndSurvivesPlanExport() throws Exception {
+        Context context = ApplicationProvider.getApplicationContext();
+        OpenWorkout ow = OpenWorkout.getInstance();
+        ow.initTrainingPlans();
+
+        // a photo "picked" from somewhere outside the app
+        File picked = new File(context.getCacheDir(), "IMG_2041.jpg");
+        Files.write(picked.toPath(), new byte[]{9, 8, 7, 6});
+        String stored = com.health.openworkout.gui.utils.MediaUtils.copyToAppStorage(context, Uri.fromFile(picked), "images");
+
+        File copy = new File(Uri.parse(stored).getPath());
+        assertTrue("copy lives in app storage", copy.getCanonicalPath().startsWith(context.getFilesDir().getCanonicalPath()));
+        assertArrayEquals(new byte[]{9, 8, 7, 6}, Files.readAllBytes(copy.toPath()));
+        picked.delete(); // the original going away must not matter
+        assertTrue(copy.exists());
+
+        TrainingPlan plan = ow.getTrainingPlans().get(0);
+        plan.setImagePath(stored);
+        plan.setImagePathExternal(true);
+        ow.updateTrainingPlan(plan);
+
+        File zip = new File(context.getCacheDir(), "plan.zip");
+        new com.health.openworkout.core.utils.PackageUtils(context)
+                .exportTrainingPlan(ow.getTrainingPlan(plan.getTrainingPlanId()), Uri.fromFile(zip));
+        boolean found = false;
+        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(new java.io.FileInputStream(zip))) {
+            java.util.zip.ZipEntry e;
+            while ((e = z.getNextEntry()) != null) {
+                if (e.getName().endsWith(copy.getName())) found = true;
+            }
+        }
+        assertTrue("exported plan contains the photo", found);
+    }
 }

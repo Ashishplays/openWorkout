@@ -136,10 +136,15 @@ public class TrainingSettingsFragment extends GenericSettingsFragment {
         super.onActivityResult(requestCode, resultCode, data);
         if (fileDialogHelper.onActivityResult(requestCode, resultCode, data)) {
             Uri uri = data.getData();
-            String imgPath = uri.toString();
-            imgView.setImageURI(uri);
-            trainingPlan.setImagePath(imgPath);
-            trainingPlan.setImagePathExternal(true);
+            try {
+                String imgPath = com.health.openworkout.gui.utils.MediaUtils.copyToAppStorage(getContext(), uri, "images");
+                imgView.setImageURI(Uri.parse(imgPath));
+                trainingPlan.setImagePath(imgPath);
+                trainingPlan.setImagePathExternal(true);
+            } catch (java.io.IOException ex) {
+                Timber.e(ex, "Copying picked image failed");
+                Toast.makeText(getContext(), getString(R.string.error_media_copy, ex.getMessage()), Toast.LENGTH_LONG).show();
+            }
         }
     }
 }

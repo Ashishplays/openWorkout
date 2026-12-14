@@ -301,15 +301,22 @@ public class WorkoutSettingsFragment extends GenericSettingsFragment {
         if (fileDialogHelper.onActivityResult(requestCode, resultCode, data)) {
             Uri uri = data.getData();
 
-            if (isImageDialogRequest) {
-                imgView.setImageURI(uri);
-                workoutItem.setImagePath(uri.toString());
-                workoutItem.setImagePathExternal(true);
-            } else {
-                videoView.setVideoURI(uri);
-                videoView.start();
-                workoutItem.setVideoPath(uri.toString());
-                workoutItem.setVideoPathExternal(true);
+            try {
+                if (isImageDialogRequest) {
+                    String path = com.health.openworkout.gui.utils.MediaUtils.copyToAppStorage(getContext(), uri, "images");
+                    imgView.setImageURI(Uri.parse(path));
+                    workoutItem.setImagePath(path);
+                    workoutItem.setImagePathExternal(true);
+                } else {
+                    String path = com.health.openworkout.gui.utils.MediaUtils.copyToAppStorage(getContext(), uri, "videos");
+                    videoView.setVideoURI(Uri.parse(path));
+                    videoView.start();
+                    workoutItem.setVideoPath(path);
+                    workoutItem.setVideoPathExternal(true);
+                }
+            } catch (java.io.IOException ex) {
+                Timber.e(ex, "Copying picked media failed");
+                Toast.makeText(getContext(), getString(R.string.error_media_copy, ex.getMessage()), Toast.LENGTH_LONG).show();
             }
         }
     }
