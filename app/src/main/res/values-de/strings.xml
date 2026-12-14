@@ -16,7 +16,7 @@
   -->
 
 <resources>
-    <string name="app_name" translatable="false">openWorkout</string>
+    <string name="app_name" translatable="false">openWorkout+</string>
     <string name="navigation_drawer_open">Navigationsschublade öffnen</string>
     <string name="navigation_drawer_close">Navigationsschublade schließen</string>
     <string name="nav_header_desc">Navigation Kopfzeile</string>

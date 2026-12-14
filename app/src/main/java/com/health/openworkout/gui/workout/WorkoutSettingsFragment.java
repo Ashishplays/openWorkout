@@ -195,9 +195,9 @@ public class WorkoutSettingsFragment extends GenericSettingsFragment {
                 videoView.setVideoURI(Uri.parse(workoutItem.getVideoPath()));
             } else {
                 if (OpenWorkout.getInstance().getCurrentUser().isMale()) {
-                    videoView.setVideoPath("content://com.health.openworkout.videoprovider/video/male/" + workoutItem.getVideoPath());
+                    videoView.setVideoPath("content://" + com.health.openworkout.BuildConfig.APPLICATION_ID + ".videoprovider/video/male/" + workoutItem.getVideoPath());
                 } else {
-                    videoView.setVideoPath("content://com.health.openworkout.videoprovider/video/female/" + workoutItem.getVideoPath());
+                    videoView.setVideoPath("content://" + com.health.openworkout.BuildConfig.APPLICATION_ID + ".videoprovider/video/female/" + workoutItem.getVideoPath());
                 }
             }
         } catch (SecurityException ex) {

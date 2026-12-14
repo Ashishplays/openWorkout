@@ -18,12 +18,14 @@
 
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <SwitchPreferenceCompat
-        app:key="darkTheme"
-        app:title="@string/preference_enable_dark_theme"
+    <ListPreference
+        app:key="themeMode"
+        app:title="@string/preference_theme"
         app:icon="@drawable/ic_dark_mode"
-        app:useSimpleSummaryProvider="true"
-        app:defaultValue="false"/>
+        app:entries="@array/theme_mode_entries"
+        app:entryValues="@array/theme_mode_values"
+        app:defaultValue="system"
+        app:useSimpleSummaryProvider="true"/>
 
     <SwitchPreferenceCompat
         app:key="debugLogging"
@@ -41,6 +43,30 @@
         app:key="sound"
         app:icon="@drawable/ic_sound"
         app:title="@string/preference_sound" />
+
+    <PreferenceCategory
+        app:key="dataCategory"
+        app:title="@string/preference_category_data"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            app:key="backupAll"
+            app:icon="@drawable/ic_local_export"
+            app:title="@string/preference_backup"
+            app:summary="@string/preference_backup_summary" />
+
+        <Preference
+            app:key="restoreAll"
+            app:icon="@drawable/ic_local_import"
+            app:title="@string/preference_restore"
+            app:summary="@string/preference_restore_summary" />
+
+        <Preference
+            app:key="exportCsv"
+            app:icon="@drawable/ic_export"
+            app:title="@string/preference_export_csv"
+            app:summary="@string/preference_export_csv_summary" />
+    </PreferenceCategory>
 
     <Preference
         app:key="removeAd"

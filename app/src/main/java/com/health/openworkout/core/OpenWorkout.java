@@ -27,6 +27,7 @@ import com.health.openworkout.core.database.AppDatabase;
 import com.health.openworkout.core.datatypes.TrainingPlan;
 import com.health.openworkout.core.datatypes.User;
 import com.health.openworkout.core.datatypes.WorkoutItem;
+import com.health.openworkout.core.datatypes.WorkoutLog;
 import com.health.openworkout.core.datatypes.WorkoutSession;
 import com.health.openworkout.core.training.AbdominalMuscleTraining;
 import com.health.openworkout.core.training.BeginnersTraining;
@@ -88,7 +89,7 @@ public class OpenWorkout {
                         db.setForeignKeyConstraintsEnabled(true);
                     }
                 })
-                .addMigrations(AppDatabase.MIGRATION_1_2)
+                .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
                 .build();
     }
 
@@ -249,5 +250,36 @@ public class OpenWorkout {
 
     public SoundUtils getSoundUtils() {
         return soundUtils;
+    }
+
+    // ---- Workout history (openWorkout+) ----
+
+    public AppDatabase getAppDB() {
+        return appDB;
+    }
+
+    public void logFinishedSession(WorkoutSession workoutSession) {
+        WorkoutLog log = new WorkoutLog();
+        log.setFinishedAt(System.currentTimeMillis());
+        log.setDurationSec(workoutSession.getElapsedSessionTime());
+        log.setSessionName(workoutSession.getName());
+        log.setExerciseCount(workoutSession.getWorkoutItems().size());
+        TrainingPlan plan = appDB.trainingPlanDAO().get(workoutSession.getTrainingPlanId());
+        log.setTrainingPlanName(plan != null ? plan.getName() : "");
+        appDB.workoutLogDAO().insert(log);
+    }
+
+    public List<WorkoutLog> getWorkoutLogs() {
+        return appDB.workoutLogDAO().getAll();
+    }
+
+    public void deleteWorkoutLog(WorkoutLog workoutLog) {
+        appDB.workoutLogDAO().delete(workoutLog);
+    }
+
+    /** Re-reads the current user, used after a restore replaced the database contents. */
+    public void reloadUser() {
+        List<User> users = appDB.userDAO().getAll();
+        user = users.isEmpty() ? null : users.get(0);
     }
 }

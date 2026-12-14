@@ -45,7 +45,7 @@
 
         <provider
             android:name=".gui.utils.VideoProvider"
-            android:authorities="com.health.openworkout.videoprovider"
+            android:authorities="${applicationId}.videoprovider"
             android:exported="false" />
 
         <receiver android:name=".core.alarm.ReminderBootReceiver" android:enabled="false" android:exported="true">

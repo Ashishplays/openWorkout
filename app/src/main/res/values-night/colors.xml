@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- openWorkout+ night palette -->
+<resources>
+    <color name="brandPrimary">#6FD8C6</color>
+    <color name="brandOnPrimary">#003731</color>
+    <color name="brandPrimaryContainer">#005048</color>
+    <color name="brandOnPrimaryContainer">#A6F2E3</color>
+    <color name="brandSecondary">#FFB59F</color>
+    <bool name="lightStatusBar">false</bool>
+</resources>

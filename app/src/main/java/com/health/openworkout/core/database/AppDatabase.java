@@ -24,15 +24,17 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.health.openworkout.core.datatypes.TrainingPlan;
 import com.health.openworkout.core.datatypes.User;
+import com.health.openworkout.core.datatypes.WorkoutLog;
 import com.health.openworkout.core.datatypes.WorkoutItem;
 import com.health.openworkout.core.datatypes.WorkoutSession;
 
-@Database(entities = {User.class, TrainingPlan.class, WorkoutSession.class, WorkoutItem.class}, version = 2)
+@Database(entities = {User.class, TrainingPlan.class, WorkoutSession.class, WorkoutItem.class, WorkoutLog.class}, version = 3)
 public abstract class AppDatabase extends RoomDatabase {
     public abstract UserDAO userDAO();
     public abstract TrainingPlanDAO trainingPlanDAO();
     public abstract WorkoutSessionDAO workoutSessionDAO();
     public abstract WorkoutItemDAO workoutItemDAO();
+    public abstract WorkoutLogDAO workoutLogDAO();
 
     public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
         @Override
@@ -47,6 +49,14 @@ public abstract class AppDatabase extends RoomDatabase {
             finally {
                 database.endTransaction();
             }
+        }
+    };
+
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            // Workout history table (openWorkout+)
+            database.execSQL("CREATE TABLE IF NOT EXISTS `WorkoutLog` (`workoutLogId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `finishedAt` INTEGER NOT NULL, `durationSec` INTEGER NOT NULL, `trainingPlanName` TEXT, `sessionName` TEXT, `exerciseCount` INTEGER NOT NULL)");
         }
     };
 }

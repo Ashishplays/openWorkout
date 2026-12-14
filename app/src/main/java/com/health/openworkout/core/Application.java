@@ -46,16 +46,31 @@ public class Application extends android.app.Application {
         Timber.plant(new TimberLogAdapter());
 
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        boolean isDarkMode = sharedPreferences.getBoolean("darkTheme", false);
-
-        if (isDarkMode) {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        // Older versions stored an on/off dark theme switch; carry it over once.
+        if (!sharedPreferences.contains("themeMode") && sharedPreferences.contains("darkTheme")) {
+            sharedPreferences.edit()
+                    .putString("themeMode", sharedPreferences.getBoolean("darkTheme", false) ? "dark" : "system")
+                    .apply();
         }
+        applyThemeMode(sharedPreferences.getString("themeMode", "system"));
+
+        // Material You colours on Android 12+ where the phone supports them
+        com.google.android.material.color.DynamicColors.applyToActivitiesIfAvailable(this);
 
         // Create openWorkout instance
         OpenWorkout.createInstance(getApplicationContext());
 
         // Hold on to the instance for as long as the application exists
         openWorkout = OpenWorkout.getInstance();
+    }
+
+    public static void applyThemeMode(String mode) {
+        if ("dark".equals(mode)) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        } else if ("light".equals(mode)) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+        }
     }
 }

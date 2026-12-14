@@ -17,11 +17,17 @@
   -->
 
 <resources>
-    <color name="colorPrimary">#000000</color>
-    <color name="colorPrimaryDark">#000000</color>
-    <color name="colorAccent">@android:color/holo_blue_light</color>
+    <color name="colorPrimary">@color/brandPrimary</color>
+    <color name="colorPrimaryDark">@color/brandPrimary</color>
+    <color name="colorAccent">@color/brandSecondary</color>
+    <color name="brandPrimary">#0B6E63</color>
+    <color name="brandOnPrimary">#FFFFFF</color>
+    <color name="brandPrimaryContainer">#A6F2E3</color>
+    <color name="brandOnPrimaryContainer">#00201C</color>
+    <color name="brandSecondary">#E8603C</color>
     <color name="colorRed">#FF4444</color>
     <color name="colorDarkBlue">#003c91</color>
     <color name="colorLightBlue">#33b6ea</color>
     <color name="colorGreen">#1efaa0</color>
+    <bool name="lightStatusBar">true</bool>
 </resources>

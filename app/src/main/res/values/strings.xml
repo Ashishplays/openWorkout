@@ -16,7 +16,7 @@
   -->
 
 <resources>
-    <string name="app_name" translatable="false">openWorkout</string>
+    <string name="app_name" translatable="false">openWorkout+</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
     <string name="nav_header_desc">Navigation header</string>
@@ -215,4 +215,48 @@
     <string name="training_seven_minutes_workout_training">Seven minutes workout training</string>
     <string name="training_beginners_training">Beginners training</string>
     <string name="training_abdominal_muscle_training">Abdominal muscle training</string>
+
+    <!-- openWorkout+ -->
+    <string name="menu_history">History &amp; stats</string>
+    <string name="preference_theme">Theme</string>
+    <string-array name="theme_mode_entries">
+        <item>System default</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="theme_mode_values" translatable="false">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
+    <string name="preference_category_data">Your data</string>
+    <string name="preference_backup">Back up everything</string>
+    <string name="preference_backup_summary">Save plans, exercises, history and settings to one file</string>
+    <string name="preference_restore">Restore from backup</string>
+    <string name="preference_restore_summary">Replace everything on this phone with a backup file</string>
+    <string name="preference_export_csv">Export history as CSV</string>
+    <string name="preference_export_csv_summary">Open your workout log in any spreadsheet app</string>
+    <string name="backup_done">Backup saved: %1$s</string>
+    <string name="backup_failed">Backup failed: %1$s</string>
+    <string name="restore_confirm_title">Restore this backup?</string>
+    <string name="restore_confirm_msg">It holds %1$s.\n\nEverything currently on this phone (plans, exercises and history) will be replaced. This cannot be undone. Make a backup first if you want to keep it.</string>
+    <string name="restore_action">Restore</string>
+    <string name="restore_done">Restored %1$s</string>
+    <string name="restore_failed">Could not restore: %1$s</string>
+    <string name="csv_done">Exported %1$d workouts</string>
+    <string name="working">Working…</string>
+    <string name="stat_workouts">Workouts</string>
+    <string name="stat_total_time">Total time</string>
+    <string name="stat_streak">Day streak</string>
+    <string name="stat_this_week">This week</string>
+    <string name="stat_best_streak">Best: %1$d days</string>
+    <string name="stat_avg">Avg %1$s</string>
+    <string name="stat_longest">Longest %1$s</string>
+    <string name="stat_last_week">Last week: %1$d</string>
+    <string name="chart_title">Minutes per week, last 12 weeks</string>
+    <string name="history_recent">Workout log</string>
+    <string name="history_empty">No workouts logged yet.\nFinish a session and it shows up here.</string>
+    <string name="history_delete_title">Delete this entry?</string>
+    <string name="history_delete_msg">%1$s on %2$s will be removed from your history.</string>
+    <string name="history_item_meta">%1$s · %2$d exercises · %3$s</string>
 </resources>

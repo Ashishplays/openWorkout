@@ -274,9 +274,9 @@ public class WorkoutSlideFragment extends Fragment {
                     videoView.setVideoURI(Uri.parse(nextWorkoutItem.getVideoPath()));
                 } else {
                     if (OpenWorkout.getInstance().getCurrentUser().isMale()) {
-                        videoView.setVideoPath("content://com.health.openworkout.videoprovider/video/male/" + nextWorkoutItem.getVideoPath());
+                        videoView.setVideoPath("content://" + com.health.openworkout.BuildConfig.APPLICATION_ID + ".videoprovider/video/male/" + nextWorkoutItem.getVideoPath());
                     } else {
-                        videoView.setVideoPath("content://com.health.openworkout.videoprovider/video/female/" + nextWorkoutItem.getVideoPath());
+                        videoView.setVideoPath("content://" + com.health.openworkout.BuildConfig.APPLICATION_ID + ".videoprovider/video/female/" + nextWorkoutItem.getVideoPath());
                     }
                 }
             } catch (SecurityException ex) {
@@ -406,6 +406,7 @@ public class WorkoutSlideFragment extends Fragment {
     private void onFinishSession() {
         workoutSession.setFinished(true);
         OpenWorkout.getInstance().updateWorkoutSession(workoutSession);
+        OpenWorkout.getInstance().logFinishedSession(workoutSession);
 
         WorkoutSlideFragmentDirections.ActionNavWorkoutSlideFragmentToTrophyFragment action = WorkoutSlideFragmentDirections.actionNavWorkoutSlideFragmentToTrophyFragment();
         action.setSessionWorkoutId(workoutSession.getWorkoutSessionId());

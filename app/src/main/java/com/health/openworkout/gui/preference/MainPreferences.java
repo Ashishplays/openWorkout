@@ -22,6 +22,9 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
 import android.util.Log;
 import android.util.TypedValue;
 
@@ -30,13 +33,20 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.navigation.NavDirections;
 import androidx.navigation.Navigation;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.health.openworkout.BuildConfig;
 import com.health.openworkout.R;
+import com.health.openworkout.core.alarm.AlarmHandler;
+import com.health.openworkout.core.utils.BackupUtils;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.health.openworkout.gui.utils.FileDialogHelper;
 
 import java.io.IOException;
@@ -45,11 +55,92 @@ import java.io.PrintWriter;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import timber.log.Timber;
 
 public class MainPreferences extends PreferenceFragmentCompat {
     private FileDialogHelper fileDialogHelper;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private final ActivityResultLauncher<String> createBackupLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
+                if (uri == null) return;
+                runInBackground(() -> {
+                    BackupUtils.Summary s = new BackupUtils(requireContext().getApplicationContext()).exportBackup(uri);
+                    return getString(R.string.backup_done, s.toString());
+                }, R.string.backup_failed, null);
+            });
+
+    private final ActivityResultLauncher<String> createCsvLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("text/csv"), uri -> {
+                if (uri == null) return;
+                runInBackground(() -> getString(R.string.csv_done,
+                        new BackupUtils(requireContext().getApplicationContext()).exportHistoryCsv(uri)),
+                        R.string.backup_failed, null);
+            });
+
+    private final ActivityResultLauncher<String[]> openBackupLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) return;
+                BackupUtils utils = new BackupUtils(requireContext().getApplicationContext());
+                BackupUtils.Summary summary;
+                try {
+                    summary = utils.inspectBackup(uri);
+                } catch (Exception ex) {
+                    Timber.e(ex, "Backup check failed");
+                    toast(getString(R.string.restore_failed, ex.getMessage()));
+                    return;
+                }
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.restore_confirm_title)
+                        .setMessage(getString(R.string.restore_confirm_msg, summary.toString()))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.restore_action, (d, w) -> runInBackground(() -> {
+                            BackupUtils.Summary s = utils.restoreBackup(uri);
+                            new AlarmHandler().scheduleAlarms(requireContext().getApplicationContext());
+                            return getString(R.string.restore_done, s.toString());
+                        }, R.string.restore_failed, () -> {
+                            String mode = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                                    .getString("themeMode", "system");
+                            com.health.openworkout.core.Application.applyThemeMode(mode);
+                            requireActivity().recreate();
+                        }))
+                        .show();
+            });
+
+    private interface Job {
+        String run() throws Exception;
+    }
+
+    /** Runs file work off the main thread and reports the result in a toast. */
+    private void runInBackground(Job job, int errorRes, Runnable onSuccess) {
+        final android.content.Context appContext = requireContext().getApplicationContext();
+        Toast.makeText(appContext, R.string.working, Toast.LENGTH_SHORT).show();
+        executor.execute(() -> {
+            String msg;
+            boolean ok;
+            try {
+                msg = job.run();
+                ok = true;
+            } catch (Exception ex) {
+                Timber.e(ex, "Data job failed");
+                msg = appContext.getString(errorRes, ex.getMessage());
+                ok = false;
+            }
+            final String finalMsg = msg;
+            final boolean finalOk = ok;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                Toast.makeText(appContext, finalMsg, Toast.LENGTH_LONG).show();
+                if (finalOk && onSuccess != null && isAdded()) onSuccess.run();
+            });
+        });
+    }
+
+    private void toast(String msg) {
+        Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();
+    }
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -63,17 +154,23 @@ public class MainPreferences extends PreferenceFragmentCompat {
 
         fileDialogHelper = new FileDialogHelper(this);
 
-        final SwitchPreferenceCompat prefDarkTheme = findPreference("darkTheme");
-        prefDarkTheme.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-            @Override
-            public boolean onPreferenceChange(Preference preference, Object newValue) {
-                if (!prefDarkTheme.isChecked()) {
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-                } else {
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-                }
-                return true;
-            }
+        final ListPreference prefTheme = findPreference("themeMode");
+        prefTheme.setOnPreferenceChangeListener((preference, newValue) -> {
+            com.health.openworkout.core.Application.applyThemeMode((String) newValue);
+            return true;
+        });
+
+        findPreference("backupAll").setOnPreferenceClickListener(p -> {
+            createBackupLauncher.launch(BackupUtils.suggestedBackupName());
+            return true;
+        });
+        findPreference("restoreAll").setOnPreferenceClickListener(p -> {
+            openBackupLauncher.launch(new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
+            return true;
+        });
+        findPreference("exportCsv").setOnPreferenceClickListener(p -> {
+            createCsvLauncher.launch(BackupUtils.suggestedCsvName());
+            return true;
         });
 
         final Preference prefReminder = findPreference("reminder");

@@ -36,6 +36,11 @@
     </fragment>
 
     <fragment
+        android:id="@+id/nav_history"
+        android:name="com.health.openworkout.gui.history.HistoryFragment"
+        android:label="@string/menu_history" />
+
+    <fragment
         android:id="@+id/nav_main_preferences"
         android:name="com.health.openworkout.gui.preference.MainPreferences"
         android:label="@string/menu_settings">

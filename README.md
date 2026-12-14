@@ -8,6 +8,15 @@ Simple workout trainer that puts your privacy first
 > I’ve decided to stop further development of openWorkout.<br>
 > Feel free to fork and continue if you’d like.
 
+> [!NOTE]
+> **This is openWorkout+**, a personal fork of openWorkout (GPL-3.0). It adds:
+> * **History & stats**: every finished session is logged; totals, day streaks, this week and a 12-week chart
+> * **Backup & restore**: one .zip file with all plans, exercises, history, settings and your own media (Settings → Your data)
+> * **CSV export** of the workout log for spreadsheets
+> * **Fresh look**: Material 3, Material You colours on Android 12+, theme follows the system
+>
+> It installs as a separate app (`com.health.openworkout.plus`) next to the original.
+
 # Features
 
 * Pre configured 7 minutes workout plan and beginners training plan

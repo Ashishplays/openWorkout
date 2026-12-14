@@ -22,12 +22,12 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.health.openworkout"
+        applicationId "com.health.openworkout.plus"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 15
-        versionName "1.3.2"
-        archivesBaseName = "openWorkout-$versionName"
+        versionCode 16
+        versionName "1.4.0-plus"
+        archivesBaseName = "openWorkoutPlus-$versionName"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -114,6 +114,17 @@ android {
     }
 
     namespace 'com.health.openworkout'
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            jvmArgs '--add-opens', 'java.base/java.io=ALL-UNNAMED'
+            systemProperty 'shotDir', System.getProperty('shotDir', '/tmp')
+        }
+    }
+    sourceSets {
+        // Room schemas, so migration tests can read them (debug builds only)
+        debug.assets.srcDirs += files("$projectDir/schemas".toString())
+    }
     lint {
         abortOnError false
         checkReleaseBuilds false
@@ -152,6 +163,9 @@ dependencies {
     // Test environment
     annotationProcessor 'androidx.room:room-compiler:2.6.1'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.13'
+    testImplementation 'androidx.test:core:1.6.1'
+    testImplementation 'androidx.room:room-testing:2.6.1'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
 
