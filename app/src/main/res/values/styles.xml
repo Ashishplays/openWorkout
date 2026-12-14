@@ -19,20 +19,82 @@
 
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.Material3.DayNight">
-        <!-- openWorkout+ palette: deep teal with a coral accent -->
+        <!-- openWorkout+ look: coral leads (like the start button), teal supports -->
         <item name="colorPrimary">@color/brandPrimary</item>
         <item name="colorOnPrimary">@color/brandOnPrimary</item>
         <item name="colorPrimaryContainer">@color/brandPrimaryContainer</item>
         <item name="colorOnPrimaryContainer">@color/brandOnPrimaryContainer</item>
         <item name="colorSecondary">@color/brandSecondary</item>
-        <item name="colorOnSecondary">@color/brandOnPrimary</item>
-        <item name="colorTertiary">@color/brandSecondary</item>
-        <item name="colorAccent">@color/brandSecondary</item>
+        <item name="colorOnSecondary">@color/brandOnSecondary</item>
+        <item name="colorSecondaryContainer">@color/brandSecondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/brandOnSecondaryContainer</item>
+        <item name="colorTertiary">@color/brandTertiary</item>
+        <item name="colorTertiaryContainer">@color/brandTertiaryContainer</item>
+        <item name="android:colorBackground">@color/brandBackground</item>
+        <item name="colorSurface">@color/brandSurface</item>
+        <item name="colorOnSurface">@color/brandOnSurface</item>
+        <item name="colorOnSurfaceVariant">@color/brandOnSurfaceVariant</item>
+        <item name="colorSurfaceContainerLowest">@color/brandSurfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/brandSurfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/brandSurfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/brandSurfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/brandSurfaceContainerHighest</item>
+        <item name="colorOutline">@color/brandOutline</item>
+        <item name="colorOutlineVariant">@color/brandOutlineVariant</item>
+        <item name="colorAccent">@color/brandPrimary</item>
+        <item name="colorControlActivated">@color/brandPrimary</item>
         <item name="colorPrimaryDark">?android:attr/colorBackground</item>
         <item name="android:windowLightStatusBar">@bool/lightStatusBar</item>
         <item name="android:navigationBarColor">?android:attr/colorBackground</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.Material3.Dialog.Alert</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+        <item name="toolbarStyle">@style/AppToolbar</item>
+        <item name="cardViewStyle">@style/AppCardView</item>
+        <item name="materialCardViewStyle">@style/AppMaterialCard</item>
+        <item name="floatingActionButtonStyle">@style/AppFab</item>
+        <item name="materialButtonStyle">@style/AppButton</item>
+        <item name="android:buttonStyle">@style/AppButton</item>
+        <item name="switchStyle">@style/Widget.Material3.CompoundButton.MaterialSwitch</item>
+    </style>
+
+    <style name="AppToolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/AppToolbarTitle</item>
+    </style>
+
+    <style name="AppToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+
+    <style name="AppCardView" parent="CardView">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardMaxElevation">0dp</item>
+    </style>
+
+    <style name="AppMaterialCard" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+        <item name="cardCornerRadius">20dp</item>
+    </style>
+
+    <style name="AppFab" parent="Widget.Material3.FloatingActionButton.Primary">
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="tint">?attr/colorOnPrimary</item>
+        <item name="shapeAppearanceOverlay">@style/AppFabShape</item>
+    </style>
+
+    <style name="AppFabShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="AppButton" parent="Widget.Material3.Button">
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingLeft">28dp</item>
+        <item name="android:paddingRight">28dp</item>
+        <item name="android:letterSpacing">0.04</item>
     </style>
 
     <style name="AppTheme.NoActionBar">

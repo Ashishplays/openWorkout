@@ -1,10 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- openWorkout+ night palette -->
 <resources>
-    <color name="brandPrimary">#6FD8C6</color>
-    <color name="brandOnPrimary">#003731</color>
-    <color name="brandPrimaryContainer">#005048</color>
-    <color name="brandOnPrimaryContainer">#A6F2E3</color>
-    <color name="brandSecondary">#FFB59F</color>
     <bool name="lightStatusBar">false</bool>
+
+    <color name="brandPrimary">#FFA27F</color>
+    <color name="brandOnPrimary">#5C1A00</color>
+    <color name="brandPrimaryContainer">#7D2A0D</color>
+    <color name="brandOnPrimaryContainer">#FFDBCF</color>
+    <color name="brandSecondary">#6FD8C6</color>
+    <color name="brandOnSecondary">#003731</color>
+    <color name="brandSecondaryContainer">#7D2A0D</color>
+    <color name="brandOnSecondaryContainer">#FFDBCF</color>
+    <color name="brandTertiary">#6FD8C6</color>
+    <color name="brandTertiaryContainer">#005048</color>
+    <color name="brandBackground">#161211</color>
+    <color name="brandSurface">#161211</color>
+    <color name="brandOnSurface">#EDE0DC</color>
+    <color name="brandOnSurfaceVariant">#D8C2BB</color>
+    <color name="brandSurfaceContainerLowest">#100D0C</color>
+    <color name="brandSurfaceContainerLow">#201A18</color>
+    <color name="brandSurfaceContainer">#251E1C</color>
+    <color name="brandSurfaceContainerHigh">#2F2826</color>
+    <color name="brandSurfaceContainerHighest">#3A3331</color>
+    <color name="brandOutline">#A08C86</color>
+    <color name="brandOutlineVariant">#534340</color>
+    <color name="phasePrepare">#FFB938</color>
+    <color name="phaseWork">#FF8A5C</color>
+    <color name="phaseBreak">#4FD1BD</color>
+    <color name="headerStart">#B8431D</color>
+    <color name="headerEnd">#7D2A0D</color>
 </resources>

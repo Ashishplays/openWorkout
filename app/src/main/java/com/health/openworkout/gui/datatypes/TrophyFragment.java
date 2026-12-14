@@ -64,7 +64,10 @@ public class TrophyFragment extends Fragment {
         DateFormat dateFormatter= SimpleDateFormat.getTimeInstance();
         dateFormatter.setTimeZone(TimeZone.getTimeZone("UTC"));
 
-        elapsedTimeView.setText(dateFormatter.format(elapsedCalendar.getTime()));
+        // openWorkout+: show the length as a duration ("7 min"), not as a time of day ("12:07:00 AM")
+        elapsedTimeView.setText(com.health.openworkout.gui.history.HistoryStats.formatDuration(workoutSession.getElapsedSessionTime()));
+        elapsedTimeView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 30);
+        elapsedTimeView.setTypeface(elapsedTimeView.getTypeface(), android.graphics.Typeface.BOLD);
 
         soundUtils = OpenWorkout.getInstance().getSoundUtils();
         soundUtils.playSound(SoundUtils.SOUND.SESSION_COMPLETED);

@@ -133,7 +133,7 @@
         <argument
             android:name="title"
             app:argType="string"
-            android:defaultValue="sessions"/>
+            android:defaultValue="Sessions"/>
         <action
             android:id="@+id/action_SessionsFragment_to_SessionSettingsFragment"
             app:destination="@id/nav_sessionsettings" />
@@ -174,7 +174,7 @@
         <argument
             android:name="title"
             app:argType="string"
-            android:defaultValue="workout"/>
+            android:defaultValue="Workout"/>
         <action
             android:id="@+id/action_WorkoutFragment_to_WorkoutSlideFragment"
             app:destination="@id/nav_workoutslide" />
@@ -243,7 +243,7 @@
         <argument
             android:name="title"
             app:argType="string"
-            android:defaultValue="workout slide"/>
+            android:defaultValue="Workout"/>
         <action
             android:id="@+id/action_nav_WorkoutSlideFragment_to_TrophyFragment"
             app:destination="@id/nav_trophy" />

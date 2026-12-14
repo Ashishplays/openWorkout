@@ -119,5 +119,57 @@ public class ScreenshotTest {
         ws.setFinished(true);
         OpenWorkout.getInstance().updateWorkoutSession(ws);
         shootArgs("light", R.id.nav_sessions, sb, "sessions_light.png");
+        shootArgs("light", R.id.nav_trainings, null, "trainings_light.png");
+        android.os.Bundle wb = new android.os.Bundle();
+        wb.putLong("SessionWorkoutId", ws.getWorkoutSessionId());
+        shootArgs("light", R.id.nav_workout, wb, "workouts_light.png");
+        android.os.Bundle eb = new android.os.Bundle();
+        eb.putLong("WorkoutItemId", ws.getWorkoutItems().get(0).getWorkoutItemId());
+        eb.putSerializable("Mode", com.health.openworkout.gui.datatypes.GenericSettingsFragment.SETTING_MODE.EDIT);
+        shootArgs("light", R.id.nav_workoutsettings, eb, "workoutsettings_light.png");
+        android.os.Bundle sl = new android.os.Bundle();
+        sl.putLong("SessionWorkoutId", OpenWorkout.getInstance().getTrainingPlans().get(0).getWorkoutSessions().get(1).getWorkoutSessionId());
+        shootArgs("light", R.id.nav_workoutslide, sl, "slide_light.png");
+        shootArgs("dark", R.id.nav_workoutslide, sl, "slide_dark.png");
+        shootDrawer("light", "drawer_light.png");
+        shootMenu("light", "trainings_menu_light.png");
+    }
+
+    private void shootMenu(String mode, String file) throws Exception {
+        com.health.openworkout.core.Application.applyThemeMode(mode);
+        ActivityController<MainActivity> ctl = Robolectric.buildActivity(MainActivity.class).setup();
+        MainActivity a = ctl.get();
+        Navigation.findNavController(a, R.id.nav_host_fragment).navigate(R.id.nav_trainings);
+        ShadowLooper.idleMainLooper();
+        a.findViewById(R.id.expandableButton).performClick();
+        ShadowLooper.idleMainLooper();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+        View root = a.getWindow().getDecorView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(1233, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2673, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 1233, 2673);
+        Bitmap b = Bitmap.createBitmap(1233, 2673, Bitmap.Config.ARGB_8888);
+        root.draw(new Canvas(b));
+        File out = new File(System.getProperty("shotDir", "/tmp"), file);
+        try (FileOutputStream o = new FileOutputStream(out)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        ctl.pause().stop().destroy();
+    }
+
+    private void shootDrawer(String mode, String file) throws Exception {
+        PreferenceManager.getDefaultSharedPreferences(ApplicationProvider.getApplicationContext())
+                .edit().putString("themeMode", mode).commit();
+        com.health.openworkout.core.Application.applyThemeMode(mode);
+        ActivityController<MainActivity> ctl = Robolectric.buildActivity(MainActivity.class).setup();
+        MainActivity a = ctl.get();
+        androidx.drawerlayout.widget.DrawerLayout d = a.findViewById(R.id.drawer_layout);
+        d.openDrawer(androidx.core.view.GravityCompat.START, false);
+        ShadowLooper.idleMainLooper();
+        View root = a.getWindow().getDecorView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(1233, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2673, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 1233, 2673);
+        Bitmap b = Bitmap.createBitmap(1233, 2673, Bitmap.Config.ARGB_8888);
+        root.draw(new Canvas(b));
+        File out = new File(System.getProperty("shotDir", "/tmp"), file);
+        try (FileOutputStream o = new FileOutputStream(out)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        ctl.pause().stop().destroy();
     }
 }

@@ -54,8 +54,7 @@ public class Application extends android.app.Application {
         }
         applyThemeMode(sharedPreferences.getString("themeMode", "system"));
 
-        // Material You colours on Android 12+ where the phone supports them
-        com.google.android.material.color.DynamicColors.applyToActivitiesIfAvailable(this);
+        // openWorkout+ keeps its own coral/teal colours instead of following the wallpaper
 
         // Create openWorkout instance
         OpenWorkout.createInstance(getApplicationContext());

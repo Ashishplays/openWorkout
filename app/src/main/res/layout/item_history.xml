@@ -17,8 +17,7 @@
         android:layout_height="36dp"
         android:layout_marginEnd="14dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_session_done"
-        android:tint="?attr/colorPrimary" />
+        android:src="@drawable/ic_check_circle" />
 
     <LinearLayout
         android:layout_width="0dp"
