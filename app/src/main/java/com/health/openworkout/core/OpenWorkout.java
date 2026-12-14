@@ -282,4 +282,45 @@ public class OpenWorkout {
         List<User> users = appDB.userDAO().getAll();
         user = users.isEmpty() ? null : users.get(0);
     }
+
+    /**
+     * A fresh, independent copy of a session: same name and exercises (reps, times,
+     * media) but not done, no elapsed time and no database ids yet.
+     */
+    public WorkoutSession copyOfSession(WorkoutSession original) {
+        WorkoutSession copy = new WorkoutSession();
+        copy.setName(original.getName());
+        copy.setTrainingPlanId(original.getTrainingPlanId());
+        copy.setOrderNr(original.getOrderNr());
+        List<WorkoutItem> items = new ArrayList<>();
+        for (WorkoutItem item : original.getWorkoutItems()) {
+            WorkoutItem c = item.clone();
+            c.setWorkoutItemId(0);
+            c.setFinished(false);
+            c.setElapsedTime(0);
+            items.add(c);
+        }
+        copy.setWorkoutItems(items);
+        return copy;
+    }
+
+    /**
+     * Takes back a finished session: marks it and its exercises not done and removes
+     * its most recent entry from the workout history.
+     */
+    public void undoWorkoutSession(WorkoutSession workoutSession) {
+        workoutSession.setFinished(false);
+        appDB.workoutSessionDAO().update(workoutSession);
+        for (WorkoutItem item : appDB.workoutItemDAO().getAll(workoutSession.getWorkoutSessionId())) {
+            item.setFinished(false);
+            item.setElapsedTime(0);
+            appDB.workoutItemDAO().update(item);
+        }
+        TrainingPlan plan = appDB.trainingPlanDAO().get(workoutSession.getTrainingPlanId());
+        String planName = plan != null ? plan.getName() : "";
+        WorkoutLog log = appDB.workoutLogDAO().getLatest(workoutSession.getName(), planName);
+        if (log != null) {
+            appDB.workoutLogDAO().delete(log);
+        }
+    }
 }

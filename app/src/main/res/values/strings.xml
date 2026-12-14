@@ -259,4 +259,13 @@
     <string name="history_delete_title">Delete this entry?</string>
     <string name="history_delete_msg">%1$s on %2$s will be removed from your history.</string>
     <string name="history_item_meta">%1$s · %2$d exercises · %3$s</string>
+    <string name="undo_action">Undo</string>
+    <string name="undo_session_title">Undo this workout?</string>
+    <string name="undo_session_msg">%1$s will be marked as not done and removed from your history.</string>
+    <string name="undo_done">%1$s undone</string>
+    <string name="start_hint">Next up: %1$s · %2$s</string>
+    <plurals name="exercise_count">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
 </resources>

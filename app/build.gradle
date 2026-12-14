@@ -25,8 +25,8 @@ android {
         applicationId "com.health.openworkout.plus"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 16
-        versionName "1.4.0-plus"
+        versionCode 17
+        versionName "1.4.1-plus"
         archivesBaseName = "openWorkoutPlus-$versionName"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

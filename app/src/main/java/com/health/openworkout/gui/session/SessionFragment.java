@@ -117,7 +117,11 @@ public class SessionFragment extends GenericFragment {
                             int offsetNr = Integer.valueOf(input.getText().toString());
 
                             for (int nr=startNr; nr < (startNr + offsetNr); nr++) {
-                                WorkoutSession workoutSession = new WorkoutSession();
+                                // Copy the plan's last session so its exercises, reps and times carry on
+                                List<WorkoutSession> existing = trainingPlan.getWorkoutSessions();
+                                WorkoutSession workoutSession = existing.isEmpty()
+                                        ? new WorkoutSession()
+                                        : OpenWorkout.getInstance().copyOfSession(existing.get(existing.size() - 1));
                                 workoutSession.setName(String.format(getString(R.string.day_unit), nr));
                                 workoutSession.setTrainingPlanId(trainingPlan.getTrainingPlanId());
                                 workoutSession.setOrderNr(nr);
@@ -196,9 +200,8 @@ public class SessionFragment extends GenericFragment {
     @Override
     protected void onDuplicateCallback(int position) {
         WorkoutSession origWorkoutSession = workoutSessionList.get(position);
-        WorkoutSession duplicateWorkoutSession = origWorkoutSession.clone();
+        WorkoutSession duplicateWorkoutSession = OpenWorkout.getInstance().copyOfSession(origWorkoutSession);
 
-        duplicateWorkoutSession.setWorkoutSessionId(0);
         workoutSessionList.add(position, duplicateWorkoutSession);
         saveToDatabase();
 
@@ -228,6 +231,7 @@ public class SessionFragment extends GenericFragment {
         workoutSessionList = trainingPlan.getWorkoutSessions();
 
         sessionsAdapter = new SessionsAdapter(getContext(), workoutSessionList);
+        sessionsAdapter.setOnFinishedLongClickListener(this::confirmUndo);
         sessionsAdapter.setMode(getMode());
         sessionsView.setAdapter(sessionsAdapter);
     }
@@ -249,5 +253,18 @@ public class SessionFragment extends GenericFragment {
         if (remaining > width - 15)
             count++;
         return count;
+    }
+
+    private void confirmUndo(WorkoutSession workoutSession) {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.undo_session_title)
+                .setMessage(getString(R.string.undo_session_msg, workoutSession.getName()))
+                .setNegativeButton(R.string.label_cancel, null)
+                .setPositiveButton(R.string.undo_action, (d, w) -> {
+                    OpenWorkout.getInstance().undoWorkoutSession(workoutSession);
+                    Toast.makeText(getContext(), getString(R.string.undo_done, workoutSession.getName()), Toast.LENGTH_SHORT).show();
+                    loadFromDatabase();
+                })
+                .show();
     }
 }

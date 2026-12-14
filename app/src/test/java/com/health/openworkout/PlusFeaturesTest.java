@@ -183,4 +183,66 @@ public class PlusFeaturesTest {
         l.setExerciseCount(5);
         return l;
     }
+
+    @Test
+    public void copiedSessionKeepsExercisesButIsIndependent() {
+        OpenWorkout ow = OpenWorkout.getInstance();
+        ow.initTrainingPlans();
+        TrainingPlan plan = ow.getTrainingPlans().get(1);
+        List<WorkoutSession> sessions = plan.getWorkoutSessions();
+        WorkoutSession last = sessions.get(sessions.size() - 1);
+        last.getWorkoutItems().get(0).setRepetitionCount(17);
+        last.getWorkoutItems().get(0).setFinished(true);
+        ow.updateWorkoutItem(last.getWorkoutItems().get(0));
+
+        WorkoutSession copy = ow.copyOfSession(ow.getWorkoutSession(last.getWorkoutSessionId()));
+        copy.setName("Day 99");
+        copy.setTrainingPlanId(plan.getTrainingPlanId());
+        long newId = ow.insertWorkoutSession(copy);
+
+        WorkoutSession stored = ow.getWorkoutSession(newId);
+        WorkoutSession original = ow.getWorkoutSession(last.getWorkoutSessionId());
+        assertEquals(original.getWorkoutItems().size(), stored.getWorkoutItems().size());
+        assertEquals(17, stored.getWorkoutItems().get(0).getRepetitionCount());
+        assertFalse("copy starts not done", stored.getWorkoutItems().get(0).isFinished());
+        assertFalse(stored.isFinished());
+
+        // changing the copy leaves the original alone
+        stored.getWorkoutItems().get(0).setRepetitionCount(20);
+        ow.updateWorkoutItem(stored.getWorkoutItems().get(0));
+        assertEquals(17, ow.getWorkoutSession(last.getWorkoutSessionId()).getWorkoutItems().get(0).getRepetitionCount());
+        assertNotEquals(original.getWorkoutItems().get(0).getWorkoutItemId(), stored.getWorkoutItems().get(0).getWorkoutItemId());
+    }
+
+    @Test
+    public void undoReversesAFinishedSession() {
+        OpenWorkout ow = OpenWorkout.getInstance();
+        ow.initTrainingPlans();
+        WorkoutSession s = ow.getTrainingPlans().get(0).getWorkoutSessions().get(0);
+        WorkoutSession other = ow.getTrainingPlans().get(0).getWorkoutSessions().get(1);
+        ow.logFinishedSession(other);   // must survive the undo
+        s.setFinished(true);
+        ow.updateWorkoutSession(s);
+        for (com.health.openworkout.core.datatypes.WorkoutItem i : s.getWorkoutItems()) { i.setFinished(true); ow.updateWorkoutItem(i); }
+        ow.logFinishedSession(s);
+        // other tests in this run may have left history behind, so count relative to now
+        int before = ow.getWorkoutLogs().size();
+        int otherBefore = countFor(ow, other.getName());
+        int sBefore = countFor(ow, s.getName());
+
+        ow.undoWorkoutSession(ow.getWorkoutSession(s.getWorkoutSessionId()));
+
+        WorkoutSession after = ow.getWorkoutSession(s.getWorkoutSessionId());
+        assertFalse(after.isFinished());
+        for (com.health.openworkout.core.datatypes.WorkoutItem i : after.getWorkoutItems()) assertFalse(i.isFinished());
+        assertEquals("exactly one entry removed", before - 1, ow.getWorkoutLogs().size());
+        assertEquals("the undone session lost one entry", sBefore - 1, countFor(ow, s.getName()));
+        assertEquals("other history untouched", otherBefore, countFor(ow, other.getName()));
+    }
+
+    private static int countFor(OpenWorkout ow, String sessionName) {
+        int n = 0;
+        for (WorkoutLog l : ow.getWorkoutLogs()) if (sessionName.equals(l.getSessionName())) n++;
+        return n;
+    }
 }

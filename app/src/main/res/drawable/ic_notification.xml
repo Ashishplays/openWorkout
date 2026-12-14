@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- openWorkout+ logo: dumbbell with a plus badge. GPL-3.0-or-later -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="1.45" android:scaleY="1.45" android:pivotX="54" android:pivotY="54">
+        <group android:rotation="35" android:pivotX="54" android:pivotY="54">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M37.5,50.5 H70.5 A2.5,2.5 0 0 1 73,53.0 V55.0 A2.5,2.5 0 0 1 70.5,57.5 H37.5 A2.5,2.5 0 0 1 35,55.0 V53.0 A2.5,2.5 0 0 1 37.5,50.5 Z M33,38 H35 A3,3 0 0 1 38,41 V67 A3,3 0 0 1 35,70 H33 A3,3 0 0 1 30,67 V41 A3,3 0 0 1 33,38 Z M73,38 H75 A3,3 0 0 1 78,41 V67 A3,3 0 0 1 75,70 H73 A3,3 0 0 1 70,67 V41 A3,3 0 0 1 73,38 Z M26,43 H28 A3,3 0 0 1 31,46 V62 A3,3 0 0 1 28,65 H26 A3,3 0 0 1 23,62 V46 A3,3 0 0 1 26,43 Z M80,43 H82 A3,3 0 0 1 85,46 V62 A3,3 0 0 1 82,65 H80 A3,3 0 0 1 77,62 V46 A3,3 0 0 1 80,43 Z" />
+        </group>
+    </group>
+</vector>

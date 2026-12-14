@@ -123,7 +123,7 @@ public class AlarmHandler {
             notificationManager.createNotificationChannel(channel);
         }
 
-        Notification notification = mBuilder.setSmallIcon(R.drawable.ic_openworkout)
+        Notification notification = mBuilder.setSmallIcon(R.drawable.ic_notification)
                                             .setContentTitle(context.getString(R.string.app_name))
                                             .setContentText(notifyText)
                                             .setAutoCancel(true)

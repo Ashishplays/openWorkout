@@ -106,7 +106,7 @@ public class MainActivity extends AppCompatActivity {
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(getResources().getString(R.string.app_name) + " " + String.format("v%s (%d)", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
                 .setMessage(abouotMsg)
-                .setIcon(R.drawable.ic_openworkout)
+                .setIcon(R.drawable.ic_logo_plus)
                 .setPositiveButton(getResources().getString(R.string.label_ok), null)
                 .create();
 

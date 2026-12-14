@@ -50,12 +50,16 @@ public class ScreenshotTest {
     }
 
     private void shoot(String mode, int dest, String file) throws Exception {
+        shootArgs(mode, dest, null, file);
+    }
+
+    private void shootArgs(String mode, int dest, android.os.Bundle args, String file) throws Exception {
         PreferenceManager.getDefaultSharedPreferences(ApplicationProvider.getApplicationContext())
                 .edit().putString("themeMode", mode).commit();
         com.health.openworkout.core.Application.applyThemeMode(mode);
         ActivityController<MainActivity> ctl = Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity a = ctl.get();
-        if (dest != 0) Navigation.findNavController(a, R.id.nav_host_fragment).navigate(dest);
+        if (dest != 0) Navigation.findNavController(a, R.id.nav_host_fragment).navigate(dest, args);
         ShadowLooper.idleMainLooper();
         View root = a.getWindow().getDecorView();
         root.measure(View.MeasureSpec.makeMeasureSpec(1233, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2673, View.MeasureSpec.EXACTLY));
@@ -67,12 +71,53 @@ public class ScreenshotTest {
         ctl.pause().stop().destroy();
     }
 
+    /** Draws the launcher icon as a phone would show it (rounded tile) and the in-app logo. */
+    private void renderIcons() throws Exception {
+        android.content.Context c = ApplicationProvider.getApplicationContext();
+        int size = 432;
+        Bitmap b = Bitmap.createBitmap(size * 3, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        canvas.drawColor(0xFFECEFF1);
+        // adaptive icon: layers are 108dp, the visible part is the middle 72dp
+        canvas.save();
+        android.graphics.Path clip = new android.graphics.Path();
+        clip.addRoundRect(24, 24, size - 24, size - 24, 110, 110, android.graphics.Path.Direction.CW);
+        canvas.clipPath(clip);
+        int pad = (int) ((size - 48) * 18f / 72f);
+        for (int id : new int[]{R.drawable.ic_launcher_background, R.drawable.ic_launcher_foreground}) {
+            android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(c, id);
+            d.setBounds(24 - pad, 24 - pad, size - 24 + pad, size - 24 + pad);
+            d.draw(canvas);
+        }
+        canvas.restore();
+        android.graphics.drawable.Drawable logo = androidx.core.content.ContextCompat.getDrawable(c, R.drawable.ic_logo_plus);
+        logo.setBounds(size + 24, 24, 2 * size - 24, size - 24);
+        logo.draw(canvas);
+        android.graphics.drawable.Drawable mono = androidx.core.content.ContextCompat.getDrawable(c, R.drawable.ic_launcher_monochrome);
+        mono.setTint(0xFF37474F);
+        mono.setBounds(2 * size + 24 - pad, 24 - pad, 3 * size - 24 + pad, size - 24 + pad);
+        mono.draw(canvas);
+        File out = new File(System.getProperty("shotDir", "/tmp"), "icons.png");
+        try (FileOutputStream o = new FileOutputStream(out)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+    }
+
     @Test
     public void screens() throws Exception {
         seed();
         shoot("light", 0, "home_light.png");
+        shoot("dark", 0, "home_dark.png");
+        renderIcons();
         shoot("light", R.id.nav_history, "history_light.png");
         shoot("dark", R.id.nav_history, "history_dark.png");
         shoot("light", R.id.nav_main_preferences, "settings_light.png");
+        com.health.openworkout.core.datatypes.WorkoutSession ws = OpenWorkout.getInstance().getTrainingPlans().get(0).getWorkoutSessions().get(0);
+        android.os.Bundle b = new android.os.Bundle();
+        b.putLong("SessionWorkoutId", ws.getWorkoutSessionId());
+        shootArgs("light", R.id.nav_trophy, b, "trophy_light.png");
+        android.os.Bundle sb = new android.os.Bundle();
+        sb.putLong("TrainingPlanId", OpenWorkout.getInstance().getTrainingPlans().get(0).getTrainingPlanId());
+        ws.setFinished(true);
+        OpenWorkout.getInstance().updateWorkoutSession(ws);
+        shootArgs("light", R.id.nav_sessions, sb, "sessions_light.png");
     }
 }

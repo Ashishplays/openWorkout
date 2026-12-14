@@ -40,6 +40,9 @@ public interface WorkoutLogDAO {
     @Query("DELETE FROM WorkoutLog")
     void clear();
 
+    @Query("SELECT * FROM WorkoutLog WHERE sessionName = :sessionName AND trainingPlanName = :planName ORDER BY finishedAt DESC LIMIT 1")
+    WorkoutLog getLatest(String sessionName, String planName);
+
     @Query("SELECT * FROM WorkoutLog ORDER BY finishedAt DESC")
     List<WorkoutLog> getAll();
 }

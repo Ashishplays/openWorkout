@@ -25,6 +25,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.health.openworkout.R;
 import com.health.openworkout.core.datatypes.WorkoutSession;
@@ -35,6 +36,17 @@ import java.util.List;
 public class SessionsAdapter extends GenericAdapter<SessionsAdapter.ViewHolder> {
     private List<WorkoutSession> workoutSessionList;
     private Context context;
+
+    public interface OnFinishedLongClickListener {
+        void onLongClick(WorkoutSession workoutSession);
+    }
+
+    private OnFinishedLongClickListener onFinishedLongClickListener;
+
+    /** Long-press on a finished session (used to undo it). */
+    public void setOnFinishedLongClickListener(OnFinishedLongClickListener listener) {
+        this.onFinishedLongClickListener = listener;
+    }
 
     public SessionsAdapter(Context aContext, List<WorkoutSession> workoutSessionList) {
         super(aContext);
@@ -62,6 +74,15 @@ public class SessionsAdapter extends GenericAdapter<SessionsAdapter.ViewHolder> 
         } else {
             holder.imgView.setImageResource(R.drawable.ic_session_undone);
         }
+
+        holder.itemView.setOnLongClickListener(v -> {
+            int pos = holder.getAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION || onFinishedLongClickListener == null) return false;
+            WorkoutSession s = workoutSessionList.get(pos);
+            if (!s.isFinished()) return false;
+            onFinishedLongClickListener.onLongClick(s);
+            return true;
+        });
     }
 
     @Override

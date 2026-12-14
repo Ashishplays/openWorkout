@@ -43,6 +43,8 @@ import com.health.openworkout.core.datatypes.WorkoutSession;
 
 public class HomeFragment extends Fragment {
     private ImageView startView;
+    private TextView startHintView;
+    private android.animation.ValueAnimator haloAnimator;
     private ImageView detailTrainingView;
     private Spinner trainingNameView;
     private ProgressBar sessionProgressBar;
@@ -60,6 +62,8 @@ public class HomeFragment extends Fragment {
         openWorkout = OpenWorkout.getInstance();
 
         startView = root.findViewById(R.id.startView);
+        startHintView = root.findViewById(R.id.startHintView);
+        startHalo(root.findViewById(R.id.startHalo));
 
         startView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -137,6 +141,12 @@ public class HomeFragment extends Fragment {
 
         avatarGroup = root.findViewById(R.id.avatarGroup);
 
+        // openWorkout+: the character choice is hidden; always use the male character
+        if (!user.isMale()) {
+            user.setMale(true);
+            OpenWorkout.getInstance().updateUser(user);
+        }
+
         if (user.isMale()) {
             avatarGroup.check(R.id.radioMale);
         } else {
@@ -174,7 +184,44 @@ public class HomeFragment extends Fragment {
         return root;
     }
 
+    /** A ring that keeps pulsing out from the start button (off when animations are off). */
+    private void startHalo(final View halo) {
+        haloAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        haloAnimator.setDuration(1800);
+        haloAnimator.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        haloAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator());
+        haloAnimator.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            halo.setScaleX(1f + 0.3f * t);
+            halo.setScaleY(1f + 0.3f * t);
+            halo.setAlpha(0.45f * (1f - t));
+        });
+        haloAnimator.start();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (haloAnimator != null) {
+            haloAnimator.cancel();
+        }
+        super.onDestroyView();
+    }
+
+    /** "Next up: Day 4 · 9 exercises" under the start button. */
+    private void updateStartHint(TrainingPlan trainingPlan) {
+        if (startHintView == null) return;
+        WorkoutSession next = trainingPlan.getNextWorkoutSession();
+        if (next == null) {
+            startHintView.setText("");
+            return;
+        }
+        int count = next.getWorkoutItems().size();
+        startHintView.setText(getString(R.string.start_hint, next.getName(),
+                getResources().getQuantityString(R.plurals.exercise_count, count, count)));
+    }
+
     private void updateProgressBar(TrainingPlan trainingPlan) {
+        updateStartHint(trainingPlan);
         sessionView.setText("(" + Integer.toString(trainingPlan.finishedSessionSize()) + "/" + trainingPlan.getWorkoutSessionSize()+")");
         sessionProgressBar.setMax(trainingPlan.getWorkoutSessionSize());
         sessionProgressBar.post(new Runnable() {

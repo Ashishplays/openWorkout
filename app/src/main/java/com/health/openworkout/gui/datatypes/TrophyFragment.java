@@ -69,6 +69,14 @@ public class TrophyFragment extends Fragment {
         soundUtils = OpenWorkout.getInstance().getSoundUtils();
         soundUtils.playSound(SoundUtils.SOUND.SESSION_COMPLETED);
 
+        Button undoView = root.findViewById(R.id.undoView);
+        undoView.setOnClickListener(v -> {
+            OpenWorkout.getInstance().undoWorkoutSession(workoutSession);
+            android.widget.Toast.makeText(getContext(), getString(R.string.undo_done, workoutSession.getName()),
+                    android.widget.Toast.LENGTH_SHORT).show();
+            okView.performClick();
+        });
+
         okView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
