@@ -275,6 +275,7 @@ public class PlusFeaturesTest {
         try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(new java.io.FileInputStream(zip))) {
             java.util.zip.ZipEntry e;
             while ((e = z.getNextEntry()) != null) {
+                assertFalse("entry names must not start with /", e.getName().startsWith("/"));
                 if (e.getName().endsWith(copy.getName())) found = true;
             }
         }

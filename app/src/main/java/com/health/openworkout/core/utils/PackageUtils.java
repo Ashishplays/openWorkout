@@ -187,6 +187,12 @@ public class PackageUtils {
             }
 
             String rootPath = importDir.getCanonicalPath() + File.separator;
+            // Every plan exported by openWorkout names its entries "/database.json", "/image/...".
+            // Android 14+ rejects such names in getNextEntry() ("Invalid zip entry path").
+            // Turn that system check off; the canonical-path check below does the same job safely.
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                dalvik.system.ZipPathValidator.clearCallback();
+            }
             ZipInputStream zipIn = new ZipInputStream(in);
             ZipEntry entry;
             while ((entry = zipIn.getNextEntry()) != null) {
@@ -471,6 +477,10 @@ public class PackageUtils {
                     FileInputStream fi = new FileInputStream(file);
                     // creating structure and avoiding duplicate file names
                     String name = file.getAbsolutePath().replace(rootDirectory.getAbsolutePath(), "");
+                    // no leading "/": Android 14+ refuses to unzip entries that start with one
+                    while (name.startsWith("/")) {
+                        name = name.substring(1);
+                    }
 
                     ZipEntry entry = new ZipEntry(name);
                     out.putNextEntry(entry);
