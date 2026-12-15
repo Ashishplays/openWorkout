@@ -94,9 +94,9 @@ public class OpenWorkout {
     }
 
     public void initTrainingPlans() {
-        List<TrainingPlan> trainingPlanList = appDB.trainingPlanDAO().getAll();
-
-        if (trainingPlanList.isEmpty()) {
+        // Seed the built-in plans only on the very first start. Checking for an empty plan list
+        // brought them back every time the user had deleted them all.
+        if (appDB.userDAO().getAll().isEmpty()) {
             appDB.workoutItemDAO().clear();
 
             long trainingPlanId = insertTrainingPlan(new SevenMinutesTraining());

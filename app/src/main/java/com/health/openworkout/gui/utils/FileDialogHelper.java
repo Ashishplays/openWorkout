@@ -53,9 +53,12 @@ public class FileDialogHelper {
     public void openImportFileDialog() {
         if (checkPermissionForReadExternalStorage()) {
             Intent intent = new Intent()
-                    .setType("application/zip")
+                    .setType("*/*")
+                    .addCategory(Intent.CATEGORY_OPENABLE)
                     .setAction(Intent.ACTION_OPEN_DOCUMENT);
 
+            // Zips are often labelled application/x-zip-compressed or octet-stream, and a plain
+            // database.json is text: accept any file and let the importer check what it is.
             fragment.startActivityForResult(Intent.createChooser(intent, fragment.getString(R.string.label_select_import_file)), REQUEST_IMPORT_FILE_DIALOG);
         } else {
             requestPermissionForReadExternalStorage(READ_EXTERNAL_STORAGE_PERMISSION_IMPORT);

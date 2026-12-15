@@ -92,42 +92,218 @@ public class PackageUtils {
         return importTrainingPlan(zipFileUri, displayName);
     }
 
-    private TrainingPlan importTrainingPlan(Uri zipFileUri, String filename) {
+    private TrainingPlan importTrainingPlan(Uri fileUri, String filename) {
         Timber.d("Import training plan " + filename);
 
+        File importDir = new File(context.getFilesDir(), "imports/" + System.currentTimeMillis());
+
         try {
-            unzipFile(zipFileUri, filename);
+            importDir.mkdirs();
+            File database = unpackImport(fileUri, importDir);
+            TrainingPlan plan = readTrainingPlan(database, filename);
+            File baseDir = database.getParentFile();
 
-            File trainingDatabase = new File(context.getFilesDir(), filename + "/database.json");
-
-            StringBuilder result;
-            BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(trainingDatabase)));
-            result = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                result.append(line);
+            plan.setTrainingPlanId(0);
+            if (plan.isImagePathExternal()) {
+                String found = findImportedMedia(plan.getImagePath(), baseDir);
+                if (found != null) {
+                    plan.setImagePath(found);
+                } else {
+                    plan.setImagePathExternal(false);
+                    plan.setImagePath("defaultTraining.png");
+                }
             }
 
-            reader.close();
+            for (WorkoutSession session : plan.getWorkoutSessions()) {
+                session.setWorkoutSessionId(0);
+                if (session.getWorkoutItems() == null) {
+                    continue;
+                }
+                for (WorkoutItem item : session.getWorkoutItems()) {
+                    item.setWorkoutItemId(0);
+                    if (item.isImagePathExternal()) {
+                        String found = findImportedMedia(item.getImagePath(), baseDir);
+                        if (found != null) {
+                            item.setImagePath(found);
+                        } else {
+                            item.setImagePathExternal(false);
+                            item.setImagePath("idle.png");
+                        }
+                    }
+                    if (item.isVideoPathExternal()) {
+                        String found = findImportedMedia(item.getVideoPath(), baseDir);
+                        if (found != null) {
+                            item.setVideoPath(found);
+                        } else {
+                            item.setVideoPathExternal(false);
+                            item.setVideoPath("idle.mp4");
+                        }
+                    }
+                }
+            }
 
-            TrainingPlan gsonTrainingPlan = gson.fromJson(result.toString(), TrainingPlan.class);
-            Timber.d("Read training database " + gsonTrainingPlan.getName());
-            OpenWorkout.getInstance().insertTrainingPlan(gsonTrainingPlan);
+            plan.setTrainingPlanId(OpenWorkout.getInstance().insertTrainingPlan(plan));
+            Timber.d("Imported training plan " + plan.getName());
 
-            Toast.makeText(context, String.format(context.getString(R.string.label_info_imported), gsonTrainingPlan.getName(), filename), Toast.LENGTH_LONG).show();
+            Toast.makeText(context, String.format(context.getString(R.string.label_info_imported), plan.getName(), filename), Toast.LENGTH_LONG).show();
 
-            return gsonTrainingPlan;
-        } catch (IOException ex) {
-            Toast.makeText(context, String.format(context.getString(R.string.error_no_valid_training_package), filename + ".zip"), Toast.LENGTH_LONG).show();
+            return plan;
+        } catch (Exception ex) {
+            deleteDirectory(importDir);
+            String reason = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
+            Toast.makeText(context, String.format(context.getString(R.string.error_import_failed), filename, reason), Toast.LENGTH_LONG).show();
             Timber.e(ex);
+        }
+
+        return null;
+    }
+
+    /** Copies a picked .zip or .json into importDir and returns the database.json to read. */
+    private File unpackImport(Uri fileUri, File importDir) throws IOException {
+        InputStream raw = context.getContentResolver().openInputStream(fileUri);
+        if (raw == null) {
+            throw new IOException(context.getString(R.string.error_import_unreadable));
+        }
+
+        BufferedInputStream in = new BufferedInputStream(raw);
+        try {
+            in.mark(4);
+            byte[] magic = new byte[4];
+            int n = in.read(magic);
+            in.reset();
+
+            boolean isZip = n == 4 && magic[0] == 'P' && magic[1] == 'K' && magic[2] == 3 && magic[3] == 4;
+
+            if (!isZip) {
+                File database = new File(importDir, "database.json");
+                OutputStream out = new FileOutputStream(database);
+                byte[] buf = new byte[8192];
+                int r;
+                while ((r = in.read(buf)) != -1) {
+                    out.write(buf, 0, r);
+                }
+                out.close();
+                return database;
+            }
+
+            String rootPath = importDir.getCanonicalPath() + File.separator;
+            ZipInputStream zipIn = new ZipInputStream(in);
+            ZipEntry entry;
+            while ((entry = zipIn.getNextEntry()) != null) {
+                String name = entry.getName().replace('\\', '/');
+                while (name.startsWith("/")) {
+                    name = name.substring(1);
+                }
+                if (name.isEmpty() || name.startsWith("__MACOSX")) {
+                    continue;
+                }
+                File out = new File(importDir, name);
+                if (!out.getCanonicalPath().startsWith(rootPath)) {
+                    continue; // never write outside the import folder
+                }
+                if (entry.isDirectory()) {
+                    out.mkdirs();
+                } else {
+                    out.getParentFile().mkdirs();
+                    extractFile(zipIn, out);
+                }
+                zipIn.closeEntry();
+            }
+            zipIn.close();
         } finally {
-            File zipFile = new File(context.getFilesDir(), filename + ".zip");
-            if (zipFile.exists()) {
-                Timber.d("Delete unzipped local zip file " + zipFile);
-                zipFile.delete();
+            in.close();
+        }
+
+        File database = findDatabaseJson(importDir);
+        if (database == null) {
+            throw new IOException(context.getString(R.string.error_import_no_plan));
+        }
+        return database;
+    }
+
+    /** database.json anywhere in the package (zips of a folder put it one level down); else the only .json file. */
+    private File findDatabaseJson(File dir) {
+        java.util.ArrayDeque<File> queue = new java.util.ArrayDeque<>();
+        queue.add(dir);
+        File anyJson = null;
+        while (!queue.isEmpty()) {
+            File current = queue.poll();
+            File[] children = current.listFiles();
+            if (children == null) {
+                continue;
+            }
+            java.util.Arrays.sort(children);
+            for (File child : children) {
+                if (child.isDirectory()) {
+                    queue.add(child);
+                } else if (child.getName().equalsIgnoreCase("database.json")) {
+                    return child;
+                } else if (anyJson == null && child.getName().toLowerCase().endsWith(".json")) {
+                    anyJson = child;
+                }
+            }
+        }
+        return anyJson;
+    }
+
+    private TrainingPlan readTrainingPlan(File database, String filename) throws IOException {
+        StringBuilder result = new StringBuilder();
+        BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(database), "UTF-8"));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            result.append(line).append('\n');
+        }
+        reader.close();
+
+        String json = result.toString().trim();
+        if (json.startsWith("\uFEFF")) {
+            json = json.substring(1);
+        }
+
+        TrainingPlan plan;
+        try {
+            plan = gson.fromJson(json, TrainingPlan.class);
+        } catch (RuntimeException ex) {
+            throw new IOException(context.getString(R.string.error_import_no_plan));
+        }
+
+        if (plan == null || plan.getWorkoutSessions() == null) {
+            throw new IOException(context.getString(R.string.error_import_no_plan));
+        }
+        if (plan.getName() == null || plan.getName().trim().isEmpty()) {
+            plan.setName(filename);
+        }
+        return plan;
+    }
+
+    /**
+     * Exported plans store media as absolute file:// paths of the phone that exported them
+     * (often another app's folder). Find the same file inside the unpacked package instead.
+     */
+    private String findImportedMedia(String path, File baseDir) {
+        if (path == null || path.isEmpty()) {
+            return null;
+        }
+        String fileName = Uri.parse(path).getLastPathSegment();
+        if (fileName == null) {
+            fileName = new File(path).getName();
+        }
+
+        File[] candidates = {
+                new File(baseDir, "image/" + fileName),
+                new File(baseDir, "video/" + fileName),
+                new File(baseDir, fileName)
+        };
+        for (File candidate : candidates) {
+            if (candidate.isFile()) {
+                return Uri.fromFile(candidate).toString();
             }
         }
 
+        Uri uri = Uri.parse(path);
+        if ("file".equals(uri.getScheme()) && uri.getPath() != null && new File(uri.getPath()).isFile()) {
+            return path; // already on this phone
+        }
         return null;
     }
 
@@ -238,8 +414,9 @@ public class PackageUtils {
     private String getDisplayName(File file) {
         String displayName = file.getName();
 
-        if (displayName.endsWith(".zip")) {
-            displayName = displayName.substring(0, displayName.length() - 4);
+        String lower = displayName.toLowerCase();
+        if (lower.endsWith(".zip") || lower.endsWith(".json")) {
+            displayName = displayName.substring(0, displayName.lastIndexOf('.'));
         }
 
         return displayName;
@@ -265,8 +442,9 @@ public class PackageUtils {
             displayName = uri.getLastPathSegment();
         }
 
-        if (displayName.endsWith(".zip")) {
-            displayName = displayName.substring(0, displayName.length() - 4);
+        String lower = displayName.toLowerCase();
+        if (lower.endsWith(".zip") || lower.endsWith(".json")) {
+            displayName = displayName.substring(0, displayName.lastIndexOf('.'));
         }
 
         return displayName;
